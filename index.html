@@ -616,9 +616,8 @@ function regionalShareSheet(model){
 }
 
 function regionalWhatsAppMessage(region){
- const m=regionalSummaryModel(region),full=m.items.filter(i=>i.delivered===100).map(i=>i.label.toLowerCase()),dist=m.records.filter(r=>String(r.carrierStatus).trim().toUpperCase()==='EN DISTRIBUCIÓN'),date=new Date(DATA.updatedAt).toLocaleDateString('es-CO',{timeZone:'America/Bogota',day:'numeric',month:'long'});
- const gap=m.items.map(i=>({label:i.label,count:new Set(i.records.filter(r=>regionalPendingMatches(r,'deliveredReceipt')).map(r=>String(r.id))).size})).filter(i=>i.count);
- return 'Hola equipo de '+m.label+' 👋\n\nCompartimos el estatus al '+date+' de *Bitácora 2026*. ¡Nos alegra tener el *100 % entregado según transportadora* en '+full.join(', ')+'! 🙌\n\n'+(dist.length?'*Siguen en distribución:*\n'+dist.map(r=>'• '+r.id+' · '+r.name+' — '+r._auditType+' ('+regionalUnitLabel(r.approved)+')').join('\n'):'*No hay envíos en distribución ni pendientes de envío.*')+'\n\n'+(gap.length?'*Falta registrar recepción en tienda:* '+gap.map(i=>i.label+': '+i.count+' tiendas').join('; ')+'.\n\n':'')+'Por favor hagan seguimiento a los correos de Simón Gutiérrez y completen la auditoría. Aún hay tiendas con entrega reportada por transportadora que no han confirmado la recepción. ¡Gracias!';
+ const model=regionalSummaryModel(region),pending=new Set(model.records.filter(r=>regionalPendingMatches(r,'deliveredReceipt')).map(r=>String(r.id))).size;
+ return '¡Buenos días, equipo de '+model.label+'! 👋\n\nCompartimos el resumen de *Bitácora 2026*. ¡Nos alegra ver que cada vez nos acercamos más al *100 %*! 🙌\n\n'+(pending?'*'+pending+' '+(pending===1?'tienda aún debe':'tiendas aún deben')+' confirmar la recepción* de elementos que la transportadora reporta como entregados.':'*Todas las entregas reportadas por transportadora tienen la recepción registrada en tienda.*')+'\n\nPor favor hagan seguimiento a los *correos de recordatorio de Simón Gutiérrez* y ayúdennos a completar las confirmaciones pendientes siguiendo el instructivo.\n\n¡Gracias por el apoyo!';
 }
 
 function regionalPendingMatches(record,mode=regionalPendingMode){
